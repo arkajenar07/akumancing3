@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aku Mancing</title>
+</head>
+<body>
+    <header>
+        <h1>Aku Mancing</h1>
+        <p>Aplikasi sederhana untuk mengelola data pengunjung tempat pemancingan.</p>
+    </header>
+    <main>
+        <section>
+            <h2>Form Data Pengunjung</h2>
+
+            <form id="visitor-form">
+                <input type="hidden" id="visitor-id">
+
+                <div>
+                  <label for="visitor-name">Nama pemancing</label>
+                  <input type="text" id="visitor-name" required>
+                </div>
+              
+                <div>
+                  <label for="phone">Nomor HP</label>
+                  <input type="tel" id="phone" required>
+                </div>
+              
+                <div>
+                  <label for="fishing-package">Paket memancing</label>
+                  <select id="fishing-package" required>
+                    <option value="">-- Pilih paket --</option>
+                    <option value="Harian">Harian</option>
+                    <option value="Setengah Hari">Setengah Hari</option>
+                    <option value="VIP">VIP</option>
+                  </select>
+                </div>
+              
+                <div>
+                  <label for="ticket-count">Jumlah tiket</label>
+                  <input type="number" id="ticket-count" min="1" required>
+                </div>
+              
+                <button type="submit" id="submit-button">Tambah Pengunjung</button>
+                <button type="button" id="cancel-button" hidden>Batal Edit</button>
+            </form>
+            <p id="message" role="status"></p>
+        </section>
+      
+        <section>
+            <h2>Daftar Pengunjung</h2>
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>Nama Pemancing</th>
+                        <th>Nomor HP</th>
+                        <th>Paket</th>
+                        <th>Jumlah Tiket</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="visitor-list">
+                    <tr>
+                        <td colspan="5">Belum ada data pengunjung.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script type="module" src="./src/app.js"></script>
+</body>
+</html>
