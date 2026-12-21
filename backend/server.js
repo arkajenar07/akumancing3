@@ -1,9 +1,14 @@
+import "dotenv/config";
 import app from "./app.js";
 import config from "./src/config/app.config.js";
 import prisma from "./src/utils/prismaClient.js";
 
 async function startServer() {
   try {
+    if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+      throw new Error("JWT_SECRET wajib diisi dengan minimal 32 karakter.");
+    }
+
     await prisma.$connect();
 
     app.listen(config.port, () => {

@@ -1,10 +1,33 @@
 import "dotenv/config";
+import bcrypt from "bcrypt";
 import { PrismaClient } from "../generated/prisma/client.ts";
 
 const prisma = new PrismaClient();
 
 async function main() {
-  // Hapus tabel anak dahulu karena Item memiliki foreign key ke Category.
+  const email = process.env.SEED_USER_EMAIL;
+  const password = process.env.SEED_USER_PASSWORD;
+
+  if (!email || !password) {
+    throw new Error("SEED_USER_EMAIL dan SEED_USER_PASSWORD wajib diisi.");
+  }
+
+  if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72) {
+    throw new Error("Password seed harus 8-72 byte.");
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+
+  const demoUser = await prisma.user.upsert({
+    where: { email: email.toLowerCase().trim() },
+    update: { passwordHash },
+    create: {
+      email: email.toLowerCase().trim(),
+      passwordHash
+    }
+  });
+
+  // Reset data demo. Jangan jalankan pada database berisi data penting.
   await prisma.item.deleteMany();
   await prisma.category.deleteMany();
 
@@ -53,9 +76,17 @@ async function main() {
     { name: "Water Bottle", description: "Reusable bottle", price: "65000", stock: 22, categoryId: categories[4].id }
   ];
 
-  await prisma.item.createMany({ data: items });
+  await prisma.item.createMany({
+    data: items.map((item) => ({
+      ...item,
+      userId: demoUser.id,
+      imagePath: null
+    }))
+  });
 
-  console.log("Seeder completed: 5 categories and 20 items created.");
+  console.log("Seeder completed: 1 demo user, 5 categories, 20 items.");
+  console.log(`Demo email:${demoUser.email}`);
+  console.log("Use SEED_USER_PASSWORD from .env to log in.");
 }
 
 main()

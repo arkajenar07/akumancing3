@@ -5,13 +5,26 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider               = "prisma-client"
+  output                 = "../generated/prisma"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = "ts"
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  items        Item[]
 }
 
 model Category {
@@ -36,5 +49,13 @@ model Item {
   categoryId  Int
   category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
+  // Sementara nullable untuk memindahkan data Week 2.
+  userId      Int?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Path relatif file gambar yang disimpan oleh server.
+  imagePath   String?
+
   @@index([categoryId])
+  @@index([userId])
 }
